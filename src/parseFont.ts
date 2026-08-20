@@ -5,6 +5,13 @@ interface TableDirectoryEntry {
     length: number;
 }
 
+interface Segment {
+    startCode: number;
+    endCode: number;
+    idDelta: number;
+    idRangeOffset: number;
+}
+
 export function parseFont(arrayBuffer: ArrayBuffer) {
     const view = new DataView(arrayBuffer);
     const numTables = view.getUint16(4);
@@ -171,5 +178,85 @@ export function parseFont(arrayBuffer: ArrayBuffer) {
         glyphs.push(parseGlyph(offset));
     }
 
-    return { glyphs };
+    const cmapTableDirEntry = getTableDirEntry('cmap');
+
+    const version = view.getUint16(cmapTableDirEntry.offset);
+    const numSubtables = view.getUint16(cmapTableDirEntry.offset + 2);
+
+    function getSubtableOffset() {
+        let offset = cmapTableDirEntry.offset + 4;
+        for (let subtableIdx = 0; subtableIdx < numSubtables; subtableIdx++) {
+            const platformID = view.getUint16(offset);
+            const platformSpecificID = view.getUint16(offset + 2);
+            const subtableOffset = view.getUint32(offset + 4);
+            if (platformID === 0 && platformSpecificID === 3) {
+                return subtableOffset;
+            }
+            offset += 8;
+        }
+        throw new Error("no subtable found for Unicode (BMP)")
+    }
+
+    function parseSubtable(subtableOffset: number): Segment[] {
+        const format = view.getUint16(subtableOffset);
+
+        if (format !== 4) {
+            throw new Error("cmap subtable format other than 4 not supported");
+        }
+
+        const segCount = view.getUint16(subtableOffset + 6) / 2;
+
+        const endCode: number[] = [];
+        let offset = subtableOffset + 14;
+        for (let segIndex = 0; segIndex < segCount; segIndex++) {
+            endCode.push(view.getUint16(offset))
+            offset += 2;
+        }
+
+        offset += 2; // reservedPad
+
+        const startCode: number[] = [];
+        for (let segIndex = 0; segIndex < segCount; segIndex++) {
+            startCode.push(view.getUint16(offset))
+            offset += 2;
+        }
+
+        const idDelta: number[] = [];
+        for (let segIndex = 0; segIndex < segCount; segIndex++) {
+            idDelta.push(view.getUint16(offset))
+            offset += 2;
+        }
+
+        const idRangeOffset: number[] = [];
+        for (let segIndex = 0; segIndex < segCount; segIndex++) {
+            idRangeOffset.push(view.getUint16(offset))
+            offset += 2;
+        }
+
+        const segments: Segment[] = [];
+        for (let segIndex = 0; segIndex < segCount; segIndex++) {
+            segments.push({
+                startCode: startCode[segIndex],
+                endCode: endCode[segIndex],
+                idDelta: idDelta[segIndex],
+                idRangeOffset: idRangeOffset[segIndex]
+            })
+        }
+
+        return segments;
+    }
+
+    const subtableOffset = cmapTableDirEntry.offset + getSubtableOffset();
+    const segments = parseSubtable(subtableOffset);
+
+    function charCodeToGlyphIdx(charCode: number): number {
+        const segment = segments.find((s) => s.startCode <= charCode && charCode <= s.endCode);
+        if (!segment) return 0;
+        if (segment.idRangeOffset !== 0) {
+            throw new Error("segment with idRangeOffset != 0 not supported")
+        }
+        return (charCode + segment.idDelta) % 65536;
+    }
+
+    return { glyphs, charCodeToGlyphIdx };
 }

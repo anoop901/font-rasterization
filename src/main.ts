@@ -14,12 +14,12 @@ async function main() {
   const response = await fetch('NotoSans-Regular.ttf');
   const arrayBuffer = await response.arrayBuffer();
 
-  const { glyphs } = parseFont(arrayBuffer);
+  const { glyphs, charCodeToGlyphIdx } = parseFont(arrayBuffer);
 
   const canvas = document.querySelector<HTMLCanvasElement>('#app canvas')!;
   const ctx = canvas.getContext('2d')!;
 
-  const glyphIndex = 43;
+  const glyphIndex = charCodeToGlyphIdx(65);
   const glyph = glyphs[glyphIndex];
 
   ctx.fillStyle = 'black';
