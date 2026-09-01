@@ -2,12 +2,25 @@
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+
+  font-family: var(--sans);
+
+  color-scheme: dark;
 }
 
 #app {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
 }
 
-#app canvas {
-  border: 1px solid black;
+#canvas {
+  border: 1px solid oklch(92.9% 0.013 255.508);
+}
+
+#input {
+  text-align: center;
+  width: 32px;
 }
