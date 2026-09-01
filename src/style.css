@@ -20,7 +20,12 @@
   border: 1px solid oklch(92.9% 0.013 255.508);
 }
 
-#input {
+#char-input {
   text-align: center;
   width: 32px;
+}
+
+#font-size-input {
+  text-align: center;
+  width: 48px;
 }

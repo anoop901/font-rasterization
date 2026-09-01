@@ -49,6 +49,8 @@ export function parseFont(arrayBuffer: ArrayBuffer) {
         throw new Error("only long format loca supported");
     }
 
+    const unitsPerEm = view.getUint16(headTableDirEntry.offset + 18);
+
     const locaTableDirEntry = getTableDirEntry('loca');
 
     const maxpTableDirEntry = getTableDirEntry('maxp');
@@ -258,5 +260,5 @@ export function parseFont(arrayBuffer: ArrayBuffer) {
         return (charCode + segment.idDelta) % 65536;
     }
 
-    return { glyphs, charCodeToGlyphIdx };
+    return { glyphs, charCodeToGlyphIdx, unitsPerEm };
 }
