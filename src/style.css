@@ -16,10 +16,6 @@
   align-items: center;
 }
 
-#canvas {
-  border: 1px solid oklch(92.9% 0.013 255.508);
-}
-
 #char-input {
   text-align: center;
   width: 32px;
