@@ -4,12 +4,12 @@ function rayIntersectionTest(pt1: Vector, pt2: Vector, testPoint: Vector): numbe
 
     let resultIfIntersection: number;
     if (pt1.y < pt2.y) {
-        if (testPoint.y < pt1.y || pt2.y < testPoint.y) {
+        if (testPoint.y < pt1.y || pt2.y <= testPoint.y) {
             return 0;
         }
         resultIfIntersection = 1;
     } else {
-        if (testPoint.y < pt2.y || pt1.y < testPoint.y) {
+        if (testPoint.y < pt2.y || pt1.y <= testPoint.y) {
             return 0;
         }
         resultIfIntersection = -1;
