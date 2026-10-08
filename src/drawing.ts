@@ -20,9 +20,15 @@ export function redraw(parsedFont: Font, state: AppState) {
 
     const scaledContours = glyph.contours.map(contour => contour.map(pt => glyphPointToGrid(pt, parsedFont.unitsPerEm, state.fontSize)));
 
-    drawPixels(ctx, scaledContours);
-    drawOutline(ctx, glyph, parsedFont, state);
-    drawRay(ctx, scaledContours, state);
+    if (state.showPixels) {
+        drawPixels(ctx, scaledContours);
+    }
+    if (state.showOutline) {
+        drawOutline(ctx, glyph, parsedFont, state);
+    }
+    if (state.showRay) {
+        drawRay(ctx, scaledContours, state);
+    }
 }
 
 function drawPixels(ctx: CanvasRenderingContext2D, scaledContours: Vector[][]) {

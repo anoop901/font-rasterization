@@ -51,3 +51,8 @@
     flex: 1
   }
 }
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+}

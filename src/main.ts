@@ -8,13 +8,19 @@ export interface AppState {
   charCode: number,
   fontSize: number,
   mousePos: Vector,
+  showPixels: boolean,
+  showOutline: boolean,
+  showRay: boolean,
 }
 
 let parsedFont: ReturnType<typeof parseFont> | null = null;
 let state: AppState = {
   charCode: 'A'.charCodeAt(0),
   fontSize: 32,
-  mousePos: { x: 0, y: 0 }
+  mousePos: { x: 0, y: 0 },
+  showPixels: true,
+  showOutline: true,
+  showRay: false,
 }
 
 function updateUI() {
@@ -46,6 +52,27 @@ async function main() {
       redraw(parsedFont, state);
     }
     updateUI();
+  });
+  const showPixelsCheckbox = document.getElementById('show-pixels-checkbox')! as HTMLInputElement;
+  showPixelsCheckbox.addEventListener('change', () => {
+    state.showPixels = showPixelsCheckbox.checked;
+    if (parsedFont) {
+      redraw(parsedFont, state);
+    }
+  });
+  const showOutlineCheckbox = document.getElementById('show-outline-checkbox')! as HTMLInputElement;
+  showOutlineCheckbox.addEventListener('change', () => {
+    state.showOutline = showOutlineCheckbox.checked;
+    if (parsedFont) {
+      redraw(parsedFont, state);
+    }
+  });
+  const showRayCheckbox = document.getElementById('show-ray-checkbox')! as HTMLInputElement;
+  showRayCheckbox.addEventListener('change', () => {
+    state.showRay = showRayCheckbox.checked;
+    if (parsedFont) {
+      redraw(parsedFont, state);
+    }
   });
 
   const canvas = document.getElementById('canvas')! as HTMLCanvasElement;
