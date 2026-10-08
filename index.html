@@ -11,8 +11,19 @@
 <body>
   <div id="app">
     <canvas id="canvas" width="400" height="400"></canvas>
-    <input id="char-input" type="text" value="A" />
-    <input id="font-size-input" type="number" value="30" min="6" max="96" />
+    <div id="settings">
+      <div class="settings-control">
+        <div class="input-label">Character</div>
+        <input id="char-input" type="text" value="A" />
+      </div>
+      <div class="settings-control">
+        <div class="settings-control-header">
+          <div class="input-label">Font size</div>
+          <div id="font-size-display">30px</div>
+        </div>
+        <input id="font-size-input" type="range" value="30" min="6" max="96" />
+      </div>
+    </div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

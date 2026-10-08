@@ -23,5 +23,31 @@
 
 #font-size-input {
   text-align: center;
-  width: 48px;
+}
+
+.input-label {
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+#settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-control-header {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+
+  & .input-label {
+    flex: 1
+  }
 }

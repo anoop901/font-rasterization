@@ -1,4 +1,6 @@
 
+export type Font = ReturnType<typeof parseFont>;
+
 interface TableDirectoryEntry {
     tag: string;
     offset: number;
