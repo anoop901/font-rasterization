@@ -1,5 +1,6 @@
 
 export type Font = ReturnType<typeof parseFont>;
+export type Glyph = ReturnType<typeof parseFont>["glyphs"][0];
 
 interface TableDirectoryEntry {
     tag: string;

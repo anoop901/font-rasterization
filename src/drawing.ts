@@ -1,6 +1,7 @@
 import { GRID_TO_CANVAS_PX, PIXEL_OFF_COLOR, PIXEL_ON_COLOR, PIXEL_SCALE, GLYPH_OUTLINE_COLOR, GLYPH_POINT_RADIUS, GLYPH_OUTLINE_WIDTH } from "./constants";
+import type { Vector } from "./geometry";
 import type { AppState } from "./main";
-import type { Font } from "./parseFont";
+import type { Font, Glyph } from "./parseFont";
 import { calculateWindingNumber } from "./rasterization";
 import { glyphPointToGrid, gridToCanvas } from "./transforms";
 
@@ -17,10 +18,16 @@ export function redraw(parsedFont: Font, state: AppState) {
     const glyphIndex = charCodeToGlyphIdx(state.charCode);
     const glyph = glyphs[glyphIndex];
 
-    const PIXELS_PER_WIDTH = Math.ceil(canvas.width / GRID_TO_CANVAS_PX);
-    const PIXELS_PER_HEIGHT = Math.ceil(canvas.height / GRID_TO_CANVAS_PX);
-
     const scaledContours = glyph.contours.map(contour => contour.map(pt => glyphPointToGrid(pt, parsedFont.unitsPerEm, state.fontSize)));
+
+    drawPixels(ctx, scaledContours);
+    drawOutline(ctx, glyph, parsedFont, state);
+    drawRay(ctx, scaledContours, state);
+}
+
+function drawPixels(ctx: CanvasRenderingContext2D, scaledContours: Vector[][]) {
+    const PIXELS_PER_WIDTH = Math.ceil(ctx.canvas.width / GRID_TO_CANVAS_PX);
+    const PIXELS_PER_HEIGHT = Math.ceil(ctx.canvas.height / GRID_TO_CANVAS_PX);
 
     // Draw rendered pixel grid
     for (let x = 0; x < PIXELS_PER_WIDTH; x++) {
@@ -40,7 +47,9 @@ export function redraw(parsedFont: Font, state: AppState) {
             ctx.fill();
         }
     }
+}
 
+function drawOutline(ctx: CanvasRenderingContext2D, glyph: Glyph, parsedFont: Font, state: AppState) {
     ctx.fillStyle = GLYPH_OUTLINE_COLOR;
     for (const pt of glyph.points) {
         const ptCanvas = gridToCanvas(glyphPointToGrid(pt, parsedFont.unitsPerEm, state.fontSize));
@@ -67,7 +76,9 @@ export function redraw(parsedFont: Font, state: AppState) {
             ctx.stroke();
         }
     }
+}
 
+function drawRay(ctx: CanvasRenderingContext2D, scaledContours: Vector[][], state: AppState) {
     // Display ray from left of screen
     ctx.strokeStyle = PIXEL_ON_COLOR;
     ctx.lineWidth = 1;
