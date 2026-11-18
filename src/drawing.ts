@@ -1,7 +1,7 @@
 import { GRID_TO_CANVAS_PX, PIXEL_OFF_COLOR, PIXEL_ON_COLOR, PIXEL_SCALE, GLYPH_OUTLINE_COLOR, GLYPH_POINT_RADIUS, GLYPH_OUTLINE_WIDTH, ON_CURVE_POINT_COLOR, OFF_CURVE_POINT_COLOR } from "./constants";
 import type { Vector } from "./geometry";
 import type { AppState } from "./main";
-import type { Font, Glyph } from "./parseFont";
+import type { Font, Glyph, GlyphPoint } from "./parseFont";
 import { calculateWindingNumber } from "./rasterization";
 import { glyphPointToGrid, gridToCanvas } from "./transforms";
 
@@ -18,8 +18,11 @@ export function redraw(parsedFont: Font, state: AppState) {
     const glyphIndex = charCodeToGlyphIdx(state.charCode);
     const glyph = glyphs[glyphIndex];
 
-    const scaledContours = glyph.contours.map(
-        contour => contour.map(pt => glyphPointToGrid(pt.position, parsedFont.unitsPerEm, state.fontSize))
+    const scaledContours: GlyphPoint[][] = glyph.contours.map(
+        contour => contour.map(pt => ({
+            position: glyphPointToGrid(pt.position, parsedFont.unitsPerEm, state.fontSize),
+            onCurve: pt.onCurve
+        }))
     );
 
     if (state.showPixels) {
@@ -33,7 +36,7 @@ export function redraw(parsedFont: Font, state: AppState) {
     }
 }
 
-function drawPixels(ctx: CanvasRenderingContext2D, scaledContours: Vector[][]) {
+function drawPixels(ctx: CanvasRenderingContext2D, scaledContours: GlyphPoint[][]) {
     const PIXELS_PER_WIDTH = Math.ceil(ctx.canvas.width / GRID_TO_CANVAS_PX);
     const PIXELS_PER_HEIGHT = Math.ceil(ctx.canvas.height / GRID_TO_CANVAS_PX);
 
@@ -88,7 +91,7 @@ function drawOutline(ctx: CanvasRenderingContext2D, glyph: Glyph, parsedFont: Fo
     }
 }
 
-function drawRay(ctx: CanvasRenderingContext2D, scaledContours: Vector[][], state: AppState) {
+function drawRay(ctx: CanvasRenderingContext2D, scaledContours: GlyphPoint[][], state: AppState) {
     // Display ray from left of screen
     ctx.strokeStyle = PIXEL_ON_COLOR;
     ctx.lineWidth = 1;

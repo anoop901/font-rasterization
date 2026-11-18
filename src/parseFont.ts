@@ -16,7 +16,7 @@ interface Segment {
     idRangeOffset: number;
 }
 
-interface GlyphPoint {
+export interface GlyphPoint {
     position: Vector;
     onCurve: boolean;
 }
