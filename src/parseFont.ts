@@ -1,3 +1,4 @@
+import type { Vector } from "./geometry";
 
 export type Font = ReturnType<typeof parseFont>;
 export type Glyph = ReturnType<typeof parseFont>["glyphs"][0];
@@ -13,6 +14,11 @@ interface Segment {
     endCode: number;
     idDelta: number;
     idRangeOffset: number;
+}
+
+interface GlyphPoint {
+    position: Vector;
+    onCurve: boolean;
 }
 
 export function parseFont(arrayBuffer: ArrayBuffer) {
@@ -160,12 +166,18 @@ export function parseFont(arrayBuffer: ArrayBuffer) {
          * xShortVector=0 thisXIsSame=1: (nothing)
          */
 
-        const points = [];
+        const points = [] as GlyphPoint[];
         for (let pointIdx = 0; pointIdx < numPoints; pointIdx++) {
-            points.push({ x: xCoordinates[pointIdx], y: yCoordinates[pointIdx] });
+            points.push({
+                position: {
+                    x: xCoordinates[pointIdx],
+                    y: yCoordinates[pointIdx]
+                },
+                onCurve: allPointsFlags[pointIdx].onCurve
+            });
         }
 
-        const contours = [];
+        const contours = [] as GlyphPoint[][];
         let startOfContour = 0;
         for (let contourIdx = 0; contourIdx < numContours; contourIdx++) {
             const endOfContour = endPtsOfContours[contourIdx];

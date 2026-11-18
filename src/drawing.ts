@@ -1,4 +1,4 @@
-import { GRID_TO_CANVAS_PX, PIXEL_OFF_COLOR, PIXEL_ON_COLOR, PIXEL_SCALE, GLYPH_OUTLINE_COLOR, GLYPH_POINT_RADIUS, GLYPH_OUTLINE_WIDTH } from "./constants";
+import { GRID_TO_CANVAS_PX, PIXEL_OFF_COLOR, PIXEL_ON_COLOR, PIXEL_SCALE, GLYPH_OUTLINE_COLOR, GLYPH_POINT_RADIUS, GLYPH_OUTLINE_WIDTH, ON_CURVE_POINT_COLOR, OFF_CURVE_POINT_COLOR } from "./constants";
 import type { Vector } from "./geometry";
 import type { AppState } from "./main";
 import type { Font, Glyph } from "./parseFont";
@@ -18,7 +18,9 @@ export function redraw(parsedFont: Font, state: AppState) {
     const glyphIndex = charCodeToGlyphIdx(state.charCode);
     const glyph = glyphs[glyphIndex];
 
-    const scaledContours = glyph.contours.map(contour => contour.map(pt => glyphPointToGrid(pt, parsedFont.unitsPerEm, state.fontSize)));
+    const scaledContours = glyph.contours.map(
+        contour => contour.map(pt => glyphPointToGrid(pt.position, parsedFont.unitsPerEm, state.fontSize))
+    );
 
     if (state.showPixels) {
         drawPixels(ctx, scaledContours);
@@ -56,16 +58,7 @@ function drawPixels(ctx: CanvasRenderingContext2D, scaledContours: Vector[][]) {
 }
 
 function drawOutline(ctx: CanvasRenderingContext2D, glyph: Glyph, parsedFont: Font, state: AppState) {
-    ctx.fillStyle = GLYPH_OUTLINE_COLOR;
-    for (const pt of glyph.points) {
-        const ptCanvas = gridToCanvas(glyphPointToGrid(pt, parsedFont.unitsPerEm, state.fontSize));
-        ctx.fillRect(
-            ptCanvas.x - GLYPH_POINT_RADIUS,
-            ptCanvas.y - GLYPH_POINT_RADIUS,
-            2 * GLYPH_POINT_RADIUS,
-            2 * GLYPH_POINT_RADIUS
-        );
-    }
+
 
     ctx.strokeStyle = GLYPH_OUTLINE_COLOR;
     ctx.lineWidth = GLYPH_OUTLINE_WIDTH;
@@ -74,13 +67,24 @@ function drawOutline(ctx: CanvasRenderingContext2D, glyph: Glyph, parsedFont: Fo
         for (let i = 0; i < contour.length; i++) {
             const pt1 = contour[i];
             const pt2 = contour[(i + 1) % contour.length];
-            const pt1Canvas = gridToCanvas(glyphPointToGrid(pt1, parsedFont.unitsPerEm, state.fontSize));
-            const pt2Canvas = gridToCanvas(glyphPointToGrid(pt2, parsedFont.unitsPerEm, state.fontSize));
+            const pt1Canvas = gridToCanvas(glyphPointToGrid(pt1.position, parsedFont.unitsPerEm, state.fontSize));
+            const pt2Canvas = gridToCanvas(glyphPointToGrid(pt2.position, parsedFont.unitsPerEm, state.fontSize));
             ctx.beginPath();
             ctx.moveTo(pt1Canvas.x, pt1Canvas.y);
             ctx.lineTo(pt2Canvas.x, pt2Canvas.y);
             ctx.stroke();
         }
+    }
+
+    for (const pt of glyph.points) {
+        ctx.fillStyle = pt.onCurve ? ON_CURVE_POINT_COLOR : OFF_CURVE_POINT_COLOR
+        const ptCanvas = gridToCanvas(glyphPointToGrid(pt.position, parsedFont.unitsPerEm, state.fontSize));
+        ctx.fillRect(
+            ptCanvas.x - GLYPH_POINT_RADIUS,
+            ptCanvas.y - GLYPH_POINT_RADIUS,
+            2 * GLYPH_POINT_RADIUS,
+            2 * GLYPH_POINT_RADIUS
+        );
     }
 }
 
